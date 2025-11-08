@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book API Client</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(to right, #e9eff5, #f5f8fc);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* CARD LOGIN */
+        #loginCard {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            width: 350px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background-color: #0056b3; }
+
+        .error { color: red; margin-top: 10px; }
+
+        /* MAIN CONTAINER */
+        #mainContainer {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 20px;
+            gap: 20px;
+            width: 85%;
+            height: 80vh;
+            animation: fadeIn 0.6s ease;
+        }
+
+        #leftPanel, #rightPanel {
+            border-radius: 10px;
+            padding: 20px;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        #leftPanel {
+            flex: 0 0 320px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        #rightPanel {
+            flex: 1;
+            background: #ffffff;
+        }
+
+        #bookList {
+            list-style: none;
+            padding: 0;
+        }
+
+        #bookList li {
+            background: #f6f9fc;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            border-left: 4px solid #007bff;
+        }
+
+        .submenu {
+            margin-top: 10px;
+            padding: 10px;
+            background: #eef3f8;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .submenu.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #usernameDisplay {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #222;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        #roleInfo {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        #logoutBtn {
+            margin-top: auto;
+            background-color: #dc3545;
+        }
+
+        #logoutBtn:hover { background-color: #b02a37; }
+
+        /* BOTONES DE SECCIÓN */
+        #leftPanel button[data-section] {
+            margin-top: 6px;
+            background: #007bff;
+            color: white;
+            font-weight: bold;
+            border: none;
+            transition: background 0.3s;
+        }
+
+        #leftPanel button[data-section]:hover {
+            background: #0056b3;
+        }
+
+        /* SCROLL */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+<h2>Libreria BookApi</h2>
+
+<!-- LOGIN -->
+<div id="loginCard">
+    <h3>Iniciar sesión</h3>
+    <label>Usuario:</label>
+    <input type="text" id="username" placeholder="usuario">
+    <label>Contraseña:</label>
+    <input type="password" id="password" placeholder="*******">
+    <button id="loginBtn">Login</button>
+    <p class="error" id="loginError"></p>
+</div>
+
+<!-- MAIN -->
+<div id="mainContainer">
+    <!-- PANEL IZQUIERDO -->
+    <div id="leftPanel">
+        <p id="usernameDisplay"></p>
+        <div id="roleInfo"></div>
+
+        <button data-section="viewSection">📖 Ver libros</button>
+        <div class="submenu" id="viewSection">
+            <button id="refreshBtn">Actualizar lista</button>
+        </div>
+
+        <button data-section="searchSection">🔍 Buscar libro</button>
+        <div class="submenu" id="searchSection">
+            <input type="text" id="searchTitle" placeholder="Título...">
+            <button id="searchBtn">Buscar</button>
+        </div>
+
+        <button data-section="filterSection">📆 Filtrar por año</button>
+        <div class="submenu" id="filterSection">
+            <input type="number" id="startYear" placeholder="Desde...">
+            <input type="number" id="endYear" placeholder="Hasta...">
+            <button id="filterBtn">Filtrar</button>
+        </div>
+
+        <button data-section="addBookSection">➕ Agregar libro</button>
+        <div class="submenu" id="addBookSection">
+            <input type="text" id="newTitle" placeholder="Título">
+            <input type="text" id="newAuthor" placeholder="Autor">
+            <input type="number" id="newYear" placeholder="Año">
+            <button id="createBtn">Crear</button>
+        </div>
+
+        <button data-section="deleteSection">❌ Eliminar libro</button>
+        <div class="submenu" id="deleteSection">
+            <input type="number" id="deleteId" placeholder="ID del libro">
+            <button id="deleteBtn">Eliminar</button>
+        </div>
+
+        <button id="logoutBtn">Cerrar sesión</button>
+    </div>
+
+    <!-- PANEL DERECHO -->
+    <div id="rightPanel">
+        <h3>📚 Lista de libros</h3>
+        <p class="error" id="dataError"></p>
+        <ul id="bookList"></ul>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
